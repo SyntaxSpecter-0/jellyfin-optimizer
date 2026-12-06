@@ -111,8 +111,9 @@ Run `node server.js`, then open <http://localhost:8099>. The app automatically c
 
 Run `install-startup.bat` if you want the optimizer to start when you sign in. Keep the project folder private because `config.json` contains your Jellyfin API key.
 
+### Run at startup on Linux with systemd
 <details>
-<summary>Run at startup on Linux with systemd</summary>
+<summary>here</summary>
 
 Install the project in a permanent location such as `/opt/jellyfin-optimizer`. Make sure the service account can write to `/var/lib/jellyfin-optimizer` and the selected media folders.
 
