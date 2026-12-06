@@ -1,0 +1,6 @@
+.git
+.gitignore
+config.json
+state.json
+*.tmp
+optimizer-data

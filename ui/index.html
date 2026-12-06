@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jellyfin Optimizer — Studio Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Left Navigation & Engine Control Rail -->
+    <aside class="nav-rail" aria-label="Primary Navigation">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Jellyfin Optimizer</span>
+          <span class="brand-tag">Library automation</span>
+        </div>
+      </div>
+
+      <div class="engine-card">
+        <div class="engine-row">
+          <div class="engine-status">
+            <span class="engine-label">Transcode engine</span>
+            <span id="liveState" class="status-indicator">
+              <span class="dot"></span>
+              <span id="liveStateText">Engine Active</span>
+            </span>
+          </div>
+          <button type="button" id="pz" class="btn-chip" data-action="pause">Pause</button>
+        </div>
+        <button type="button" id="scanBtn" class="btn btn-primary btn-block" data-action="scan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/><path d="M7 12h10M12 7v10"/></svg>
+          Scan Libraries
+        </button>
+      </div>
+
+      <nav class="nav-menu" role="tablist" aria-label="Views">
+        <button type="button" role="tab" aria-selected="true" class="nav-link active" data-tab="dashboard" data-action="tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="nav-link" data-tab="presets" data-action="tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Presets</span>
+          <span id="navPresetCount" class="nav-pill">0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="nav-link" data-tab="libraries" data-action="tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Libraries</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="nav-link" data-tab="history" data-action="tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>History</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="nav-link" data-tab="settings" data-action="tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Engine Settings</span>
+          <span id="dirtyDot" class="unsaved-pill" hidden>•</span>
+        </button>
+      </nav>
+
+      <div class="nav-footer">
+        <button type="button" class="nav-link" data-action="help">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+          <span>Shortcuts</span>
+          <kbd class="kbd">?</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Dynamic Workspace -->
+    <div class="center-column">
+      <header class="workspace-header">
+        <div class="header-titles">
+          <h1 id="viewTitle" class="view-title">Dashboard</h1>
+          <span id="viewSubtitle" class="view-subtitle">Real-time transcode telemetry, console output, and recent conversions</span>
+        </div>
+
+        <div class="header-actions">
+          <span id="msg" class="toast-pill" role="status" aria-live="polite"></span>
+          <button type="button" id="revertBtn" class="btn btn-secondary" hidden data-action="revert">Revert</button>
+          <button type="button" id="globalSaveBtn" class="btn btn-primary save-btn" hidden data-action="save">Save Changes</button>
+        </div>
+      </header>
+
+      <main class="workspace-scroll">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card accent-good">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Storage Saved</span>
+                <span class="kpi-tag">LIFETIME</span>
+              </div>
+              <div id="saved" class="kpi-value">0.00 GB</div>
+            </div>
+
+            <div class="kpi-card accent-blue">
+              <div class="kpi-top">
+                <span class="kpi-label">Queue Depth</span>
+                <span id="kpiQueueState" class="kpi-tag">IDLE</span>
+              </div>
+              <div id="mJobs" class="kpi-value">0</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Worker Concurrency</span>
+                <span class="kpi-tag">PARALLEL</span>
+              </div>
+              <div id="mConc" class="kpi-value">1</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Configured Presets</span>
+                <span class="kpi-tag">PROFILES</span>
+              </div>
+              <div id="mPresets" class="kpi-value">0</div>
+            </div>
+          </div>
+
+          <div class="surface-box">
+            <div class="surface-head">
+              <div>
+                <h2 class="surface-title">Live FFmpeg &amp; Scanner Console</h2>
+                <p class="surface-sub">Real-time worker stdout, probe diagnostics, and file analysis logs</p>
+              </div>
+              <div class="surface-tools">
+                <input id="logFilter" class="input search-input" type="search" placeholder="Filter console output…">
+              </div>
+            </div>
+            <pre id="log" class="console-output"></pre>
+          </div>
+
+          <div class="surface-box">
+            <div class="surface-head">
+              <div>
+                <h2 class="surface-title">Latest Completed Jobs</h2>
+                <p class="surface-sub">Most recent space savings and conversion outcomes</p>
+              </div>
+              <button type="button" class="btn btn-secondary" data-action="tab" data-tab="history">View Full History</button>
+            </div>
+            <div class="table-container">
+              <table id="histPreview"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PRESETS STUDIO -->
+        <section id="tab-presets" class="view-section">
+          <div class="toolbar-row">
+            <div class="toolbar-left">
+              <button type="button" class="btn btn-secondary" data-action="test-enc" id="tenc">Test Hardware &amp; Software Encoders</button>
+              <span class="hint">Click any preset title to rename inline (updates library links automatically).</span>
+            </div>
+            <div class="toolbar-right">
+              <span id="addWrap" class="inline-add">
+                <input id="newPresetName" class="input" type="text" placeholder="New preset name…">
+                <button type="button" class="btn btn-primary" data-action="add-create">Create</button>
+                <button type="button" class="btn btn-secondary" data-action="add-close">✕</button>
+              </span>
+              <button type="button" id="addBtn" class="btn btn-primary" data-action="add-open">+ New Preset</button>
+            </div>
+          </div>
+
+          <div id="encwarn" class="alert-banner"></div>
+          <div id="presets" class="preset-studio-grid"></div>
+        </section>
+
+        <!-- TAB 3: LIBRARIES -->
+        <section id="tab-libraries" class="view-section">
+          <div class="surface-box">
+            <div class="surface-head">
+              <div>
+                <h2 class="surface-title">Jellyfin Media Libraries</h2>
+                <p class="surface-sub">Assign an optimization preset per library and toggle individual mount paths</p>
+              </div>
+              <button type="button" class="btn btn-secondary" data-action="reload-libs">Refresh from Jellyfin</button>
+            </div>
+            <div id="libs" class="library-studio-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: FULL HISTORY -->
+        <section id="tab-history" class="view-section">
+          <div class="surface-box">
+            <div class="surface-head">
+              <div>
+                <h2 class="surface-title">Conversion History</h2>
+                <p class="surface-sub">Complete audit log of optimized, skipped, and failed media files</p>
+              </div>
+            </div>
+            <div class="table-container full-height-table">
+              <table id="hist"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: ENGINE SETTINGS -->
+        <section id="tab-settings" class="view-section">
+          <div class="surface-box">
+            <div class="surface-head">
+              <div>
+                <h2 class="surface-title">Connection, Storage Guards &amp; Schedule</h2>
+                <p class="surface-sub">Configure Jellyfin API access, minimum savings thresholds, and active hours</p>
+              </div>
+              <span id="dirtyHint" class="hint">All changes saved.</span>
+            </div>
+            <div class="settings-form-grid" id="settings"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Persistent Right-Hand Queue Dock (Always Visible) -->
+    <aside class="queue-dock" aria-label="Persistent Transcode Queue">
+      <div class="dock-head">
+        <div class="dock-title-group">
+          <h2 class="dock-title">Transcode Queue</h2>
+          <span id="qn-dock" class="dock-badge">0</span>
+        </div>
+        <button type="button" id="clearQueueBtn" class="btn-ghost-danger" data-action="clear-queue">Clear Waiting</button>
+      </div>
+
+      <div id="qSummary" class="dock-summary"></div>
+
+      <div id="queueList" class="dock-scroll"></div>
+    </aside>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div id="helpOverlay" class="overlay">
+    <div class="modal-box" role="dialog" aria-label="Keyboard shortcuts">
+      <div class="modal-head">
+        <h2 class="surface-title">Keyboard Shortcuts</h2>
+        <button type="button" class="icon-close" data-action="help" data-help="close" aria-label="Close">✕</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Save settings &amp; presets</span><kbd class="kbd">Ctrl+S / ⌘S</kbd></div>
+        <div class="shortcut-row"><span>Scan all libraries</span><kbd class="kbd">G then S</kbd></div>
+        <div class="shortcut-row"><span>Pause / Resume engine</span><kbd class="kbd">Space</kbd></div>
+        <div class="shortcut-row"><span>Close modal or input</span><kbd class="kbd">Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
